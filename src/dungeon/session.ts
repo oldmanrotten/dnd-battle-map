@@ -1,15 +1,19 @@
+import type { FogSettings } from './fog'
+
 export const abilities = ['Strength', 'Dexterity', 'Constitution', 'Intelligence', 'Wisdom', 'Charisma'] as const
 export type Kind = 'Player' | 'Monster'
 export type Token = {
   id: string; kind: Kind; name: string; role: string; portrait: number
   x: number; y: number; hp: number; maxHp: number; ac: number
+  fogVisibilityRadius?: number
   speed: string; challenge: string; scores: number[]; actions: string
 }
 export type MapData = {
   id: string; name: string; image: string | Blob; width: number; height: number
   grid: boolean; size: number; tokens: Token[]
+  fog?: FogSettings; fogMask?: Uint8ClampedArray
 }
-export type Session = { active: string; maps: MapData[] }
+export type Session = { active: string; maps: MapData[]; theme?: 'light' | 'dark' }
 
 export function makeToken(kind: Kind, x: number, y: number): Token {
   const monster = kind === 'Monster'

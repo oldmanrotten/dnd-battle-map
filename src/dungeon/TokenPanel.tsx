@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Copy, Heart, Pencil, Shield, Trash2, X } from 'lucide-react'
+import { defaultPlayerFogRadius } from './fog'
 import { Portrait } from './MapCanvas'
 import { abilities } from './session'
 import type { Token } from './session'
 
-type Props = { token: Token; close: () => void; save: (token: Token) => void; duplicate: () => void; remove: () => void }
+type Props = { token: Token; close: () => void; save: (token: Token) => void; setFogVisibilityRadius: (radius: number) => void; duplicate: () => void; remove: () => void }
 
-export function TokenPanel({ token, close, save, duplicate, remove }: Props) {
+export function TokenPanel({ token, close, save, setFogVisibilityRadius, duplicate, remove }: Props) {
   const [editing, setEditing] = useState(false)
+  const fogVisibilityRadius = token.fogVisibilityRadius ?? defaultPlayerFogRadius
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -34,6 +36,11 @@ export function TokenPanel({ token, close, save, duplicate, remove }: Props) {
         <span className="portrait" data-kind={token.kind}><Portrait token={token} /></span>
         <div><h2>{token.name}</h2><span>{token.role}</span></div>
       </div>
+      {token.kind === 'Player' && <label className="grid-size player-fog-radius">
+        <span>Fog Visibility Radius</span><output>{fogVisibilityRadius}×</output>
+        <input aria-label="Fog Visibility Radius" type="range" min="1" max="15" step="0.5"
+          value={fogVisibilityRadius} onChange={event => setFogVisibilityRadius(event.currentTarget.valueAsNumber)} />
+      </label>}
       {editing ? <form className="edit-form" onSubmit={submit}>
         <label>Name<input name="name" defaultValue={token.name} required maxLength={50} /></label>
         <label>Type<input name="role" defaultValue={token.role} maxLength={40} /></label>
